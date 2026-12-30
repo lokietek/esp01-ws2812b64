@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.0 — 2026-12-30
+- Aktualizacja firmware przez OTA: strona `/update` z dużymi klawiszami pod telefon
+  (styl strony OTA kostki pogodowej), klawisz powrotu do panelu, link w panelu PL/EN
+- Mechanizm wgrywania biblioteczny (ESP8266HTTPUpdateServer)
+
 ## v0.1.0 — 2026-12-30
 Pierwsze publiczne wydanie. Przetestowane na sprzęcie z 1, 2 i 6 panelami.
 

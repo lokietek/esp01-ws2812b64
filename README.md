@@ -23,6 +23,7 @@ we własnej sieci Wi-Fi, po polsku i angielsku.
 - Panel WWW po polsku i angielsku, hasło Wi-Fi ustawiane z panelu
 - Jasność po uruchomieniu zawsze 10/255; automatyczny limit wyjścia 160/liczba paneli
 - Ustawienia zapisywane w EEPROM
+- Aktualizacja firmware przez OTA (strona `/update` z dużymi klawiszami)
 
 ![Polskie znaki](images/polish-preview.svg)
 
@@ -47,13 +48,16 @@ we własnej sieci Wi-Fi, po polsku i angielsku.
 
 ## Użycie
 
-1. Wgraj firmware `ESP01-WS2812B64-v0.1.0-1MB.bin` web flasherem pod adres **0x0**
+1. Wgraj firmware `ESP01-WS2812B64-v0.2.0-1MB.bin` web flasherem pod adres **0x0**
    (albo skompiluj `esp01-ws2812b64.ino` w Arduino: Generic ESP8266 Module,
    Flash 1 MB, DOUT, 26 MHz, biblioteka NeoPixelBus 2.7.5).
 2. Połącz się z siecią Wi-Fi **FlyLokietek-Matrix64** (domyślnie otwarta).
 3. Otwórz panel: **http://192.168.4.1** — zmiany działają od razu jako podgląd,
    klawisz **Zapisz** utrwala je w EEPROM.
 4. Hasło Wi-Fi ustawisz w panelu (min. 8 znaków); działa po restarcie modułu.
+5. Kolejne wersje firmware wgrasz zdalnie: panel → **Aktualizacja firmware (OTA)**
+   albo http://192.168.4.1/update — wybierz plik `.bin`, naciśnij **Wgraj firmware**
+   i nie odłączaj zasilania; moduł sam się zrestartuje, ustawienia zostają.
 
 Dane do matrycy wysyła sprzętowe DMA (I2S na GPIO3) — programowy bit-banging przy
 włączonym Wi-Fi dawał szarpany ruch i zakłócenia.
@@ -90,6 +94,7 @@ panel on its own Wi-Fi network, in Polish and English.
 - Web panel in Polish and English, Wi-Fi password set from the panel
 - Brightness always 10/255 at startup; automatic output limit 160/panel count
 - Settings stored in EEPROM
+- OTA firmware update (`/update` page with big buttons)
 
 ## Wiring
 
@@ -112,13 +117,16 @@ panel on its own Wi-Fi network, in Polish and English.
 
 ## Usage
 
-1. Flash `ESP01-WS2812B64-v0.1.0-1MB.bin` with a web flasher at address **0x0**
+1. Flash `ESP01-WS2812B64-v0.2.0-1MB.bin` with a web flasher at address **0x0**
    (or build `esp01-ws2812b64.ino` in Arduino: Generic ESP8266 Module, 1 MB flash,
    DOUT, 26 MHz, NeoPixelBus 2.7.5 library).
 2. Join the **FlyLokietek-Matrix64** Wi-Fi network (open by default).
 3. Open the panel at **http://192.168.4.1** — changes preview immediately,
    **Save** stores them in EEPROM.
 4. Set a Wi-Fi password in the panel (min 8 characters); it applies after a restart.
+5. Later firmware versions update over the air: panel → **Firmware update (OTA)**
+   or http://192.168.4.1/update — choose a `.bin` file, tap **Upload firmware**
+   and do not disconnect power; the module restarts by itself, settings are kept.
 
 Matrix data uses hardware DMA (I2S on GPIO3) — software bit-banging with Wi-Fi on
 caused jerky motion and glitches.

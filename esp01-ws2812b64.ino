@@ -1,5 +1,5 @@
 // Kod powstal przy pomocy AI (Muse); testy na sprzecie i decyzje projektowe: FlyLokietek.
-// ESP-01 (ESP8266) + matryce WS2812B-64 (8x8, 64 diody RGB), wersja v0.1.0.
+// ESP-01 (ESP8266) + matryce WS2812B-64 (8x8, 64 diody RGB), wersja v0.2.0.
 // Obsluguje 1..6 paneli polaczonych w szereg: OUT poprzedniego panelu -> IN
 // nastepnego. Zasilanie +5V/GND podlacz rownolegle do KAZDEGO panelu prosto
 // z zasilacza (nie przez sciezki pierwszego panelu), masa wspolna z ESP-01.
@@ -35,10 +35,11 @@
 
 #include <ESP8266WiFi.h>
 #include <ESP8266WebServer.h>
+#include <ESP8266HTTPUpdateServer.h>
 #include <EEPROM.h>
 #include <NeoPixelBus.h>
 
-const char *FW_VERSION = "v0.1.0";
+const char *FW_VERSION = "v0.2.0";
 const uint16_t MAX_PANELS = 6;
 const uint16_t MAX_LEDS = MAX_PANELS * 64;
 const int PIN_LED_TX = 1;      // niebieska dioda starego ESP-01, LOW = wlaczona
@@ -93,6 +94,7 @@ Settings cfg;
 // wiec Wi-Fi nie zakloca transmisji do matrycy.
 NeoPixelBus<NeoGrbFeature, NeoEsp8266DmaWs2812xMethod> strip(MAX_LEDS);
 ESP8266WebServer server(80);
+ESP8266HTTPUpdateServer httpUpdater;  // zdalne wgrywanie firmware: /update
 
 RgbColor fb[MAX_LEDS];  // bufor logiczny calego zestawu paneli, indeks y*W+x
 
@@ -820,6 +822,8 @@ String pageHtml() {
                  "so brightness is limited automatically with more panels (160 / panel count). "
                  "Connect +5 V and GND in parallel to every panel straight from the power supply, "
                  "and run data in series OUT → IN.")) + "</p>";
+  h += "<p><a href='/update' style='color:#6cf'>" +
+       String(tr("Aktualizacja firmware (OTA)", "Firmware update (OTA)")) + "</a></p>";
   h += "<p style='color:#666'>Firmware " + String(FW_VERSION) + " · FlyLokietek</p><script>";
   h += "function q(){return 'lang='+lang.value+'&m='+m.value+'&b='+b.value+'&s='+s.value+'&l='+l.value+'&r='+r.value+'&p='+p.value+'&a='+a.value+'&tc='+tc.value+'&ts='+ts.value+'&tz='+tz.value+'&txt1='+encodeURIComponent(txt1.value)+'&txt2='+encodeURIComponent(txt2.value)+'&txt3='+encodeURIComponent(txt3.value)+'&slot='+slot.value+'&cyc='+cyc.value}";
   h += "function labels(){bv.textContent=b.value;sv.textContent=s.value;tsv.textContent=ts.value}";
@@ -911,6 +915,43 @@ void handleTrend() {
 void handleSave()    { readArgs(true); saveSettings(); server.send(200, "text/plain", "OK"); }
 void handleRestart() { server.send(200, "text/plain", "OK"); restartAtMs = millis() + 500; }
 
+// Wlasna strona OTA z duzymi klawiszami pod telefon (styl jak w kostce
+// pogodowej); samo wgrywanie obsluguje biblioteczny ESP8266HTTPUpdateServer.
+void handleUpdatePage() {
+  String h;
+  h.reserve(2000);
+  h += F("<!DOCTYPE html><html lang='");
+  h += cfg.lang ? "en" : "pl";
+  h += F("'><head><meta charset='utf-8'>"
+         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+         "<title>OTA</title><style>"
+         "body{font-family:sans-serif;background:#fff;color:#000;margin:24px}"
+         "h1{font-size:30px;margin:10px 0 26px}"
+         ".btn{display:block;width:100%;box-sizing:border-box;padding:30px 10px;"
+         "font-size:28px;text-align:center;background:#e9e9e9;color:#000;"
+         "border:2px solid #888;border-radius:8px;margin:0 0 22px;cursor:pointer}"
+         "input[type=file]{display:none}"
+         "input[type=submit]{-webkit-appearance:none;appearance:none}"
+         "#fname{font-size:18px;color:#444;min-height:24px;margin:-8px 0 18px;word-break:break-all}"
+         "p{color:#555;font-size:17px;line-height:1.5}"
+         "a.btn{text-decoration:none}</style></head><body>");
+  h += "<h1>" + String(tr("Aktualizacja firmware", "Firmware update")) + "</h1>";
+  h += F("<form method='POST' action='/update' enctype='multipart/form-data'>"
+         "<label class='btn' for='f'>");
+  h += tr("Wybierz plik", "Choose file");
+  h += F("</label><input type='file' id='f' name='update' accept='.bin'>"
+         "<div id='fname'></div>");
+  h += "<input class='btn' type='submit' value='" +
+       String(tr("Wgraj firmware", "Upload firmware")) + "'></form>";
+  h += "<p>" + String(tr("Obecna wersja: ", "Current version: ")) + FW_VERSION + ". " +
+       String(tr("Nie odłączaj zasilania podczas wgrywania; moduł sam się zrestartuje.",
+                 "Do not disconnect power during the update; the module restarts by itself.")) + "</p>";
+  h += "<a class='btn' href='/'>" + String(tr("Wróć do panelu", "Back to panel")) + "</a>";
+  h += F("<script>f.onchange=function(){fname.textContent=f.files[0]?f.files[0].name:''}</script>"
+         "</body></html>");
+  server.send(200, "text/html", h);
+}
+
 void setup() {
   loadSettings();
   cfg.brightness = 10;  // po uruchomieniu zawsze jasnosc 10 (decyzja Martina)
@@ -937,6 +978,8 @@ void setup() {
   server.on("/mode", handleMode);
   server.on("/trend", handleTrend);
   server.on("/text", handleText);
+  server.on("/update", HTTP_GET, handleUpdatePage);  // duze klawisze pod telefon
+  httpUpdater.setup(&server, "/update");  // OTA: biblioteczny mechanizm wgrywania
   server.begin();
 }
 
