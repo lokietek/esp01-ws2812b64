@@ -6,6 +6,8 @@ Jeden moduł ESP-01 (ESP8266) steruje 1–6 panelami LED WS2812B-64 (8×8, 64 di
 połączonymi w szereg — do 384 diod, np. wyświetlacz 48×8. Konfiguracja przez panel WWW
 we własnej sieci Wi-Fi, po polsku i angielsku.
 
+🎬 Film: [ESP-01 + 6× matryca WS2812B 8×8 | 384 diody LED, wyświetlacz 48×8](https://youtu.be/6jUlQl4avSY) (kanał DiyESP)
+
 ![Czcionka 5×8 w stylu HD44780](images/font8-preview.svg)
 
 ## Możliwości
@@ -72,6 +74,8 @@ Code created with the help of AI (Muse); hardware testing and design decisions: 
 One ESP-01 (ESP8266) module drives 1–6 WS2812B-64 LED panels (8×8, 64 RGB LEDs)
 chained in series — up to 384 LEDs, e.g. a 48×8 display. Configured through a web
 panel on its own Wi-Fi network, in Polish and English.
+
+🎬 Video: [ESP-01 + 6× WS2812B 8×8 matrix | 384 LEDs, 48×8 display](https://youtu.be/6jUlQl4avSY) (DiyESP channel)
 
 ## Features
 
