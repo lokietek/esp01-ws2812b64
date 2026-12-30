@@ -6,7 +6,7 @@ Jeden moduł ESP-01 (ESP8266) steruje 1–6 panelami LED WS2812B-64 (8×8, 64 di
 połączonymi w szereg — do 384 diod, np. wyświetlacz 48×8. Konfiguracja przez panel WWW
 we własnej sieci Wi-Fi, po polsku i angielsku.
 
-![Czcionka 5×8 w stylu HD44780](images/font8-preview.png)
+![Czcionka 5×8 w stylu HD44780](images/font8-preview.svg)
 
 ## Możliwości
 
@@ -22,7 +22,7 @@ we własnej sieci Wi-Fi, po polsku i angielsku.
 - Jasność po uruchomieniu zawsze 10/255; automatyczny limit wyjścia 160/liczba paneli
 - Ustawienia zapisywane w EEPROM
 
-![Polskie znaki](images/polish-preview.png)
+![Polskie znaki](images/polish-preview.svg)
 
 ## Podłączenie
 
