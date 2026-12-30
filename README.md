@@ -48,7 +48,7 @@ we własnej sieci Wi-Fi, po polsku i angielsku.
 
 ## Użycie
 
-1. Wgraj firmware `ESP01-WS2812B64-v0.3.0-1MB.bin` web flasherem pod adres **0x0**
+1. Wgraj firmware `ESP01-WS2812B64-v0.4.0-1MB.bin` web flasherem pod adres **0x0**
    (albo skompiluj `esp01-ws2812b64.ino` w Arduino: Generic ESP8266 Module,
    Flash 1 MB, DOUT, 26 MHz, biblioteka NeoPixelBus 2.7.5).
 2. Połącz się z siecią Wi-Fi **FlyLokietek-Matrix64** (domyślnie otwarta).
@@ -117,7 +117,7 @@ panel on its own Wi-Fi network, in Polish and English.
 
 ## Usage
 
-1. Flash `ESP01-WS2812B64-v0.3.0-1MB.bin` with a web flasher at address **0x0**
+1. Flash `ESP01-WS2812B64-v0.4.0-1MB.bin` with a web flasher at address **0x0**
    (or build `esp01-ws2812b64.ino` in Arduino: Generic ESP8266 Module, 1 MB flash,
    DOUT, 26 MHz, NeoPixelBus 2.7.5 library).
 2. Join the **FlyLokietek-Matrix64** Wi-Fi network (open by default).

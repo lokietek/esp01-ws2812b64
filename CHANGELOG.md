@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0 — 2026-12-30
+- Nowy tryb: efekt ognia na całej powierzchni zestawu paneli (też w Demo)
+- Płomienie głównie czerwone, z pomarańczem tylko przy podstawie
+
 ## v0.3.0 — 2026-12-30
 - Małe litery a–z i polskie ąćęłńóśźż w czcionce 8 (z wydłużeniami i ogonkami)
 - Tekst z panelu zachowuje wielkość liter; mała czcionka 3×5 pokazuje małe jako wielkie

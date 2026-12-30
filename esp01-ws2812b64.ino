@@ -1,5 +1,5 @@
 // Kod powstal przy pomocy AI (Muse); testy na sprzecie i decyzje projektowe: FlyLokietek.
-// ESP-01 (ESP8266) + matryce WS2812B-64 (8x8, 64 diody RGB), wersja v0.3.0.
+// ESP-01 (ESP8266) + matryce WS2812B-64 (8x8, 64 diody RGB), wersja v0.4.0.
 // Obsluguje 1..6 paneli polaczonych w szereg: OUT poprzedniego panelu -> IN
 // nastepnego. Zasilanie +5V/GND podlacz rownolegle do KAZDEGO panelu prosto
 // z zasilacza (nie przez sciezki pierwszego panelu), masa wspolna z ESP-01.
@@ -39,7 +39,7 @@
 #include <EEPROM.h>
 #include <NeoPixelBus.h>
 
-const char *FW_VERSION = "v0.3.0";
+const char *FW_VERSION = "v0.4.0";
 const uint16_t MAX_PANELS = 6;
 const uint16_t MAX_LEDS = MAX_PANELS * 64;
 const int PIN_LED_TX = 1;      // niebieska dioda starego ESP-01, LOW = wlaczona
@@ -48,7 +48,7 @@ const int PIN_BUTTON = 0;      // opcjonalny przycisk do GND
 
 // Tryby: 0 test, 1 tecza, 2 serce, 3 napis, 4 skan KITT, 5 demo (auto),
 // 6 ikona YouTube, 7 ikona kurs w gore, 8 ikona kurs w dol, 9 pokaz ikon
-const uint8_t NUM_MODES = 10;
+const uint8_t NUM_MODES = 11;
 const uint8_t NUM_ICONS = 3;
 const char *MODE_NAMES[NUM_MODES] = {
   "Test kolejności diod",
@@ -60,7 +60,8 @@ const char *MODE_NAMES[NUM_MODES] = {
   "Ikona YouTube",
   "Ikona kurs w górę",
   "Ikona kurs w dół",
-  "Pokaz ikon"
+  "Pokaz ikon",
+  "Efekt: ogień"
 };
 
 struct Settings {
@@ -86,6 +87,9 @@ struct Settings {
   uint8_t wifiSet;     // znacznik 0xA5: haslo zainicjowane
   uint8_t lang;        // jezyk panelu WWW: 0 = polski, 1 = English
   uint8_t langSet;     // znacznik 0xA5: jezyk zainicjowany
+  uint8_t textSpeed;   // predkosc przewijania napisu, kolumn/s (1..20)
+  uint8_t textPause;   // pauza na poczatku i koncu napisu, sekundy (0..5)
+  uint8_t textSet2;    // znacznik 0xA5: predkosc/pauza zainicjowane
 };
 const uint32_t SETTINGS_MAGIC = 0x4D583636UL;  // "MX66" (zmiana = reset ustawien)
 Settings cfg;
@@ -144,6 +148,9 @@ void setDefaults() {
   cfg.wifiSet = 0xA5;
   cfg.lang = 0;
   cfg.langSet = 0xA5;
+  cfg.textSpeed = 7;
+  cfg.textPause = 1;
+  cfg.textSet2 = 0xA5;
   strncpy(cfg.text, "FLYLOKIETEK", sizeof(cfg.text));
 }
 
@@ -197,6 +204,9 @@ void clampSettings() {
   if (strlen(cfg.wifiPass) > 0 && strlen(cfg.wifiPass) < 8) cfg.wifiPass[0] = '\0';
   if (cfg.langSet != 0xA5) { cfg.lang = 0; cfg.langSet = 0xA5; }
   if (cfg.lang > 1) cfg.lang = 0;
+  if (cfg.textSet2 != 0xA5) { cfg.textSpeed = 7; cfg.textPause = 1; cfg.textSet2 = 0xA5; }
+  if (cfg.textSpeed < 1 || cfg.textSpeed > 20) cfg.textSpeed = 7;
+  if (cfg.textPause > 5) cfg.textPause = 1;
   if (cfg.textSlot > 2) cfg.textSlot = 0;
   if (cfg.textCycle > 1) cfg.textCycle = 0;
 }
@@ -710,11 +720,58 @@ void renderIcon(float t, uint8_t idx) {
 }
 
 
+// ---------- Efekty (tryby 10-14), na calej powierzchni zestawu ----------
+uint8_t fxHeat[48][48];
+uint8_t fxLastMode = 255;
+int fxLastW = 0, fxLastH = 0;
+float fxLastStep = 0;
+
+bool fxReset(uint8_t mode, int w, int h) {
+  if (fxLastMode == mode && fxLastW == w && fxLastH == h) return false;
+  fxLastMode = mode; fxLastW = w; fxLastH = h; fxLastStep = 0;
+  memset(fxHeat, 0, sizeof(fxHeat));
+  return true;
+}
+
+RgbColor firePalette(uint8_t v) {
+  // Ciemna czerwien u gory plomieni, czerwien w srodku, pomarancz
+  // tylko przy podstawie. Bez zoltego i bieli.
+  if (v < 60)  return RgbColor(v * 2, 0, 0);
+  if (v < 120) return RgbColor(120 + v, v / 4, 0);
+  return RgbColor(255, 30 + (v - 120), 0);
+}
+
+void renderFire(float t) {
+  int w = canvasW(), h = canvasH();
+  fxReset(10, w, h);
+  if (t - fxLastStep > 0.045f) {  // krok symulacji ok. 22/s
+    fxLastStep = t;
+    for (int x = 0; x < w; x++)
+      fxHeat[x][h - 1] = 112 + random(74);
+    for (int y = 0; y < h - 1; y++)
+      for (int x = 0; x < w; x++) {
+        int sum = fxHeat[x][y + 1] * 2 +
+                  fxHeat[(x + w - 1) % w][y + 1] + fxHeat[(x + 1) % w][y + 1];
+        int v = sum / 4 - random(21 + (h - y) * 6);
+        fxHeat[x][y] = v < 0 ? 0 : v;
+      }
+  }
+  clearFb();
+  for (int x = 0; x < w; x++)
+    for (int y = 0; y < h; y++)
+      if (fxHeat[x][y] > 15) setPx(x, y, firePalette(fxHeat[x][y]));
+  showFb();
+}
+
+
+
+
+
 void render(uint32_t now) {
   uint8_t mode = cfg.mode;
   if (mode == 5) {                              // demo co 8 s
-    const uint8_t demoModes[5] = {1, 2, 3, 4, 9};
-    mode = demoModes[(now / 8000) % 5];
+    const uint8_t demoModes[6] = {1, 2, 3, 4, 9, 10};
+    mode = demoModes[(now / 8000) % 6];
   }
   float t = now / 1000.0f * (0.4f + cfg.speed * 0.12f);  // predkosc 5 = tempo 1.0
   switch (mode) {
@@ -725,6 +782,7 @@ void render(uint32_t now) {
     case 4: renderScan(t);     break;
     case 6: case 7: case 8: renderIcon(t, mode - 6); break;
     case 9: renderIcon(t, (now / 2000) % NUM_ICONS); break;  // pokaz co 2 s
+    case 10: renderFire(t);  break;
   }
   // Dioda na module miga w rytm animacji (LOW = wlaczona). Celowo bez
   // analogWrite: programowe PWM chodzi na przerwaniach timera i moglo
@@ -743,7 +801,8 @@ void render(uint32_t now) {
 const char *MODE_NAMES_EN[NUM_MODES] = {
   "LED order test", "Rainbow", "Heart", "Text (from panel)",
   "Knight Rider scan", "Demo (all in turn)", "YouTube icon",
-  "Price up icon", "Price down icon", "Icon show"
+  "Price up icon", "Price down icon", "Icon show",
+  "Effect: fire"
 };
 const char *TEXT_COLOR_NAMES_EN[9] = {
   "Rainbow", "Red", "Green", "Blue", "Yellow",
