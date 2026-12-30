@@ -1,5 +1,5 @@
 // Kod powstal przy pomocy AI (Muse); testy na sprzecie i decyzje projektowe: FlyLokietek.
-// ESP-01 (ESP8266) + matryce WS2812B-64 (8x8, 64 diody RGB), wersja v0.2.0.
+// ESP-01 (ESP8266) + matryce WS2812B-64 (8x8, 64 diody RGB), wersja v0.3.0.
 // Obsluguje 1..6 paneli polaczonych w szereg: OUT poprzedniego panelu -> IN
 // nastepnego. Zasilanie +5V/GND podlacz rownolegle do KAZDEGO panelu prosto
 // z zasilacza (nie przez sciezki pierwszego panelu), masa wspolna z ESP-01.
@@ -39,7 +39,7 @@
 #include <EEPROM.h>
 #include <NeoPixelBus.h>
 
-const char *FW_VERSION = "v0.2.0";
+const char *FW_VERSION = "v0.3.0";
 const uint16_t MAX_PANELS = 6;
 const uint16_t MAX_LEDS = MAX_PANELS * 64;
 const int PIN_LED_TX = 1;      // niebieska dioda starego ESP-01, LOW = wlaczona
@@ -442,9 +442,57 @@ const Glyph8 FONT8[] = {
   {0x015A,{0b00010,0b00100,0b01111,0b10000,0b01110,0b00001,0b00001,0b11110}},  // Ś
   {0x0179,{0b00010,0b00100,0b11111,0b00001,0b00010,0b00100,0b01000,0b11111}},  // Ź
   {0x017B,{0b00100,0b00000,0b11111,0b00001,0b00010,0b00100,0b01000,0b11111}},  // Ż
+  {'a',{0b00000,0b00000,0b01110,0b00001,0b01111,0b10001,0b10011,0b01101}},  // a
+  {'b',{0b10000,0b10000,0b11110,0b10001,0b10001,0b10001,0b10001,0b11110}},  // b
+  {'c',{0b00000,0b00000,0b01111,0b10000,0b10000,0b10000,0b10000,0b01111}},  // c
+  {'d',{0b00001,0b00001,0b01111,0b10001,0b10001,0b10001,0b10001,0b01111}},  // d
+  {'e',{0b00000,0b00000,0b01110,0b10001,0b11111,0b10000,0b10000,0b01110}},  // e
+  {'f',{0b00110,0b01000,0b01000,0b11110,0b01000,0b01000,0b01000,0b01000}},  // f
+  {'g',{0b00000,0b00000,0b01111,0b10001,0b10001,0b01111,0b00001,0b01110}},  // g
+  {'h',{0b10000,0b10000,0b11110,0b10001,0b10001,0b10001,0b10001,0b10001}},  // h
+  {'i',{0b00100,0b00000,0b01100,0b00100,0b00100,0b00100,0b00100,0b01110}},  // i
+  {'j',{0b00010,0b00000,0b00110,0b00010,0b00010,0b00010,0b10010,0b01100}},  // j
+  {'k',{0b10000,0b10000,0b10010,0b10100,0b11000,0b10100,0b10010,0b10001}},  // k
+  {'l',{0b01100,0b00100,0b00100,0b00100,0b00100,0b00100,0b00100,0b01110}},  // l
+  {'m',{0b00000,0b00000,0b11010,0b10101,0b10101,0b10101,0b10101,0b10101}},  // m
+  {'n',{0b00000,0b00000,0b11110,0b10001,0b10001,0b10001,0b10001,0b10001}},  // n
+  {'o',{0b00000,0b00000,0b01110,0b10001,0b10001,0b10001,0b10001,0b01110}},  // o
+  {'p',{0b00000,0b00000,0b11110,0b10001,0b10001,0b11110,0b10000,0b10000}},  // p
+  {'q',{0b00000,0b00000,0b01111,0b10001,0b10001,0b01111,0b00001,0b00001}},  // q
+  {'r',{0b00000,0b00000,0b10110,0b11001,0b10000,0b10000,0b10000,0b10000}},  // r
+  {'s',{0b00000,0b00000,0b01111,0b10000,0b01110,0b00001,0b00001,0b11110}},  // s
+  {'t',{0b01000,0b01000,0b11110,0b01000,0b01000,0b01000,0b01001,0b00110}},  // t
+  {'u',{0b00000,0b00000,0b10001,0b10001,0b10001,0b10001,0b10011,0b01101}},  // u
+  {'v',{0b00000,0b00000,0b10001,0b10001,0b10001,0b10001,0b01010,0b00100}},  // v
+  {'w',{0b00000,0b00000,0b10001,0b10001,0b10101,0b10101,0b11011,0b10001}},  // w
+  {'x',{0b00000,0b00000,0b10001,0b01010,0b00100,0b01010,0b10001,0b10001}},  // x
+  {'y',{0b00000,0b00000,0b10001,0b10001,0b10001,0b01111,0b00001,0b01110}},  // y
+  {'z',{0b00000,0b00000,0b11111,0b00001,0b00010,0b00100,0b01000,0b11111}},  // z
+  {0x0105,{0b00000,0b00000,0b01110,0b00001,0b01111,0b10001,0b10011,0b00011}},  // ą
+  {0x0107,{0b00010,0b00100,0b01111,0b10000,0b10000,0b10000,0b10000,0b01111}},  // ć
+  {0x0119,{0b00000,0b00000,0b01110,0b10001,0b11111,0b10000,0b01110,0b00001}},  // ę
+  {0x0142,{0b01100,0b00100,0b00100,0b01100,0b11000,0b00100,0b00100,0b01110}},  // ł
+  {0x0144,{0b00010,0b00100,0b11110,0b10001,0b10001,0b10001,0b10001,0b10001}},  // ń
+  {0x00F3,{0b00010,0b00100,0b01110,0b10001,0b10001,0b10001,0b10001,0b01110}},  // ó
+  {0x015B,{0b00010,0b00100,0b01111,0b10000,0b01110,0b00001,0b00001,0b11110}},  // ś
+  {0x017A,{0b00010,0b00100,0b11111,0b00001,0b00010,0b00100,0b01000,0b11111}},  // ź
+  {0x017C,{0b00100,0b00000,0b11111,0b00001,0b00010,0b00100,0b01000,0b11111}},  // ż
   {' ',{0b00000,0b00000,0b00000,0b00000,0b00000,0b00000,0b00000,0b00000}},
 };
 const uint8_t *glyph(uint16_t c) {
+  // Mala czcionka 3x5 nie ma malych liter: pokaz jako wielkie.
+  if (c >= 'a' && c <= 'z') c -= 32;
+  switch (c) {
+    case 0x0105: c = 0x0104; break;  // ą -> Ą
+    case 0x0107: c = 0x0106; break;  // ć -> Ć
+    case 0x0119: c = 0x0118; break;  // ę -> Ę
+    case 0x0142: c = 0x0141; break;  // ł -> Ł
+    case 0x0144: c = 0x0143; break;  // ń -> Ń
+    case 0x00F3: c = 0x00D3; break;  // ó -> Ó
+    case 0x015B: c = 0x015A; break;  // ś -> Ś
+    case 0x017A: c = 0x0179; break;  // ź -> Ź
+    case 0x017C: c = 0x017B; break;  // ż -> Ż
+  }
   for (uint8_t i = 0; i < sizeof(FONT) / sizeof(FONT[0]); i++)
     if (FONT[i].c == c) return FONT[i].rows;
   return FONT[sizeof(FONT) / sizeof(FONT[0]) - 1].rows;  // spacja
@@ -468,34 +516,34 @@ RgbColor textColorValue(uint8_t idx) {
   return cols[(idx - 1) & 7];
 }
 
-// Tekst z panelu: wielkie litery, polskie znaki zachowane (UTF-8).
-// Male polskie litery zamieniane na wielkie odpowiedniki.
+// Tekst z panelu: wielkosc liter zachowana (czcionka 8 ma male litery,
+// mala czcionka 3x5 pokazuje je jako wielkie), polskie znaki w UTF-8.
 void setText(uint8_t slot, const String &in) {
   uint8_t out = 0;
   for (uint16_t i = 0; i < in.length() && out < sizeof(cfg.texts[slot]) - 1; i++) {
     uint8_t c = in[i];
     if (c >= 0xC0 && i + 1 < in.length()) {  // UTF-8, polskie znaki
       uint16_t pair = (c << 8) | (uint8_t)in[i + 1];
-      uint16_t upper = 0;
+      bool polish = false;
       switch (pair) {
-        case 0xC484: case 0xC485: upper = 0xC484; break;  // Ą
-        case 0xC486: case 0xC487: upper = 0xC486; break;  // Ć
-        case 0xC498: case 0xC499: upper = 0xC498; break;  // Ę
-        case 0xC581: case 0xC582: upper = 0xC581; break;  // Ł
-        case 0xC583: case 0xC584: upper = 0xC583; break;  // Ń
-        case 0xC393: case 0xC3B3: upper = 0xC393; break;  // Ó
-        case 0xC59A: case 0xC59B: upper = 0xC59A; break;  // Ś
-        case 0xC5B9: case 0xC5BA: upper = 0xC5B9; break;  // Ź
-        case 0xC5BB: case 0xC5BC: upper = 0xC5BB; break;  // Ż
+        case 0xC484: case 0xC485:  // Ą ą
+        case 0xC486: case 0xC487:  // Ć ć
+        case 0xC498: case 0xC499:  // Ę ę
+        case 0xC581: case 0xC582:  // Ł ł
+        case 0xC583: case 0xC584:  // Ń ń
+        case 0xC393: case 0xC3B3:  // Ó ó
+        case 0xC59A: case 0xC59B:  // Ś ś
+        case 0xC5B9: case 0xC5BA:  // Ź ź
+        case 0xC5BB: case 0xC5BC:  // Ż ż
+          polish = true; break;
       }
-      if (upper && out < sizeof(cfg.texts[slot]) - 2) {
-        cfg.texts[slot][out++] = upper >> 8;
-        cfg.texts[slot][out++] = upper & 0xFF;
+      if (polish && out < sizeof(cfg.texts[slot]) - 2) {
+        cfg.texts[slot][out++] = c;
+        cfg.texts[slot][out++] = in[i + 1];
       }
       i++;
       continue;
     }
-    if (c >= 'a' && c <= 'z') c -= 32;
     if (c >= 32 && c <= 126) cfg.texts[slot][out++] = c;
   }
   cfg.texts[slot][out] = '\0';
@@ -540,7 +588,7 @@ void renderText(float t) {
     float periods[3];
     float total = 0;
     for (uint8_t k = 0; k < 3; k++) {
-      uint16_t tmp[32];
+      uint16_t tmp[48];
       uint8_t n = decodeText(cfg.texts[k], tmp);
       periods[k] = n ? (n * ((cfg.textSize == 8) ? 6 : 4) + canvasW()) / 7.0f : 0;
       total += periods[k];
@@ -660,6 +708,7 @@ void renderIcon(float t, uint8_t idx) {
   }
   showFb();
 }
+
 
 void render(uint32_t now) {
   uint8_t mode = cfg.mode;

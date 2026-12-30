@@ -15,7 +15,7 @@ we własnej sieci Wi-Fi, po polsku i angielsku.
 - 1–6 paneli: rząd, kolumna, siatka 2 lub 3 kolumny; obrót 0/90/180/270°
 - Tryby: test kolejności diod, tęcza, pulsujące serce, napis, skan Knight Rider,
   demo, ikony YouTube / kurs w górę / kurs w dół, pokaz ikon
-- 3 teksty napisu do 48 znaków, z polskimi znakami **ĄĆĘŁŃÓŚŹŻ**
+- 3 teksty napisu do 48 znaków, z polskimi znakami **ĄĆĘŁŃÓŚŹŻ** i małymi literami a–z, ąćęłńóśźż (czcionka 8; mała 3×5 pokazuje małe jako wielkie)
 - Czcionka mała 3×5 albo duża 5×8 w stylu HD44780 (cała wysokość matrycy)
 - Płynne przewijanie podpikselowe z regulacją siły 0–100%
 - Kolor napisu: tęczowy albo jeden z 8 kolorów
@@ -48,7 +48,7 @@ we własnej sieci Wi-Fi, po polsku i angielsku.
 
 ## Użycie
 
-1. Wgraj firmware `ESP01-WS2812B64-v0.2.0-1MB.bin` web flasherem pod adres **0x0**
+1. Wgraj firmware `ESP01-WS2812B64-v0.3.0-1MB.bin` web flasherem pod adres **0x0**
    (albo skompiluj `esp01-ws2812b64.ino` w Arduino: Generic ESP8266 Module,
    Flash 1 MB, DOUT, 26 MHz, biblioteka NeoPixelBus 2.7.5).
 2. Połącz się z siecią Wi-Fi **FlyLokietek-Matrix64** (domyślnie otwarta).
@@ -86,7 +86,7 @@ panel on its own Wi-Fi network, in Polish and English.
 - 1–6 panels: row, column, 2- or 3-column grid; rotation 0/90/180/270°
 - Modes: LED order test, rainbow, pulsing heart, scrolling text, Knight Rider scan,
   demo, YouTube / price up / price down icons, icon show
-- 3 text slots up to 48 characters, with Polish characters **ĄĆĘŁŃÓŚŹŻ**
+- 3 text slots up to 48 characters, with Polish characters **ĄĆĘŁŃÓŚŹŻ** and lowercase a–z, ąćęłńóśźż (font 8; small 3×5 shows lowercase as uppercase)
 - Small 3×5 font or large 5×8 HD44780-style font (full matrix height)
 - Subpixel-smooth scrolling with adjustable strength 0–100%
 - Text color: rainbow or one of 8 colors
@@ -117,7 +117,7 @@ panel on its own Wi-Fi network, in Polish and English.
 
 ## Usage
 
-1. Flash `ESP01-WS2812B64-v0.2.0-1MB.bin` with a web flasher at address **0x0**
+1. Flash `ESP01-WS2812B64-v0.3.0-1MB.bin` with a web flasher at address **0x0**
    (or build `esp01-ws2812b64.ino` in Arduino: Generic ESP8266 Module, 1 MB flash,
    DOUT, 26 MHz, NeoPixelBus 2.7.5 library).
 2. Join the **FlyLokietek-Matrix64** Wi-Fi network (open by default).

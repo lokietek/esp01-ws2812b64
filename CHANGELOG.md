@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.0 — 2026-12-30
+- Małe litery a–z i polskie ąćęłńóśźż w czcionce 8 (z wydłużeniami i ogonkami)
+- Tekst z panelu zachowuje wielkość liter; mała czcionka 3×5 pokazuje małe jako wielkie
+
 ## v0.2.0 — 2026-12-30
 - Aktualizacja firmware przez OTA: strona `/update` z dużymi klawiszami pod telefon
   (styl strony OTA kostki pogodowej), klawisz powrotu do panelu, link w panelu PL/EN
